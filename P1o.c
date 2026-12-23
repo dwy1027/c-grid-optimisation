@@ -33,9 +33,9 @@ void CopyBOARD ( unsigned IN[], unsigned OUT[], int D )
 void __attribute__ ((noinline)) 
   UpdateBOARD ( unsigned IN[], unsigned OUT[], int D, unsigned MAX_VAL )
 {
-  unsigned V[4], tmp;
+  unsigned V[4];
 
-  //½«±éÀúË³Ğò´Ó x Íâ y ÄÚ£¬¸ÄÎª y Íâ x ÄÚ
+  //å°†éå†é¡ºåºä» x å¤– y å†…ï¼Œæ”¹ä¸º y å¤– x å†…
   for (int y=1; y<D-1; y++) 
     for (int x=1; x<D-1; x++)
     {
@@ -45,14 +45,14 @@ void __attribute__ ((noinline))
       V[2]= IN[x+D*(y-1)];
       V[3]= IN[x+D*(y+1)];
 
-      //ÓÃ±È½ÏÍøÌæ´úÈı¶ÎĞ¡ÅÅĞòÑ­»·
+      //ç”¨æ¯”è¾ƒç½‘æ›¿ä»£ä¸‰æ®µå°æ’åºå¾ªç¯
       unsigned a = V[0], b = V[1], c = V[2], d = V[3];
       unsigned max1 = (a > b) ? a : b;
       unsigned min1 = (a > b) ? b : a;
       unsigned max2 = (c > d) ? c : d;
       unsigned min2 = (c > d) ? d : c;
-      unsigned mid_low  = (min1 > min2) ? min1 : min2;  // Ô­ V[1]
-      unsigned mid_high = (max1 > max2) ? max2 : max1;  // Ô­ V[2]
+      unsigned mid_low  = (min1 > min2) ? min1 : min2;  // åŸ V[1]
+      unsigned mid_high = (max1 > max2) ? max2 : max1;  // åŸ V[2]
 
       OUT[x+D*y] = (mid_low + mid_high);
       OUT[x+D*y] = OUT[x+D*y] % MAX_VAL;
@@ -191,6 +191,15 @@ int main (int argc, char **argv)
   Freq = (unsigned *) malloc( MAX* sizeof(unsigned) );
   LocID= (unsigned *) malloc( D*D* sizeof(unsigned) );
 
+  if (BOARD == NULL || TMP == NULL || Freq == NULL || LocID == NULL) {
+    fprintf(stderr, "malloc failed\n");
+    free(BOARD);
+    free(TMP);
+    free(Freq);
+    free(LocID);
+    return 1;
+  }
+
   GenerateBOARD ( BOARD, D, MAX );
 
   for (int i=0; i<N; i++)
@@ -199,9 +208,9 @@ int main (int argc, char **argv)
     {
       UpdateBOARD  ( BOARD, TMP, D, MAX );
 
-      //²»ÔÙ¿½±´ÄÚÇø£»½ö¸´ÖÆ±ß½çµ½ TMP£¬²¢½»»»
-      CopyBoundary ( BOARD, TMP, D );      // ¸´ÖÆ±ß½ç
-      unsigned *t = BOARD; BOARD = TMP; TMP = t;  // ½»»»»º³åÇø£¬±ÜÃâ´ó¿éÄÚÇø¿½±´
+      //ä¸å†æ‹·è´å†…åŒºï¼›ä»…å¤åˆ¶è¾¹ç•Œåˆ° TMPï¼Œå¹¶äº¤æ¢
+      CopyBoundary ( BOARD, TMP, D );      // å¤åˆ¶è¾¹ç•Œ
+      unsigned *t = BOARD; BOARD = TMP; TMP = t;  // äº¤æ¢ç¼“å†²åŒºï¼Œé¿å…å¤§å—å†…åŒºæ‹·è´
     }
 
     FillHistogram  ( BOARD, Freq, LocID, D, MAX );
@@ -210,6 +219,11 @@ int main (int argc, char **argv)
   }
 
   PrintCHECK ( BOARD, D );
+
+  free(BOARD);
+  free(TMP);
+  free(Freq);
+  free(LocID);
 
   return 0;
 }
