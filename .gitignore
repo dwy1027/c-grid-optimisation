@@ -1,8 +1,25 @@
+# Build outputs
 *.o
+*.a
+*.so
 *.elf
 *.bin
 *.out
+*.exe
+grid
+P1o
+
+# Logs and local env
 *.log
 .env
+
+# Editor and IDE
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
 .metadata/
+
+# Build directories
 build/
